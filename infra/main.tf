@@ -8,7 +8,6 @@ locals {
     var.tags
   )
 
-  workgroup_name = "${var.project}-${var.env}-athena"
 }
 
 module "s3" {
@@ -41,10 +40,10 @@ module "glue" {
 module "athena" {
   source = "./modules/athena"
 
-  workgroup_name  = local.workgroup_name
-  database_name   = module.glue.database_name
-  s3_output_path  = "s3://${module.s3.bucket_id}/athena-results/"
-  tags            = local.default_tags
+  project       = var.project
+  env           = var.env
+  bucket_id     = module.s3.bucket_id
+  database_name = module.glue.database_name
 
   depends_on = [module.s3, module.glue]
 }
