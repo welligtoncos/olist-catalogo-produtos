@@ -1,9 +1,9 @@
 output "bucket_id" {
-  description = "ID (name) of the S3 bucket."
-  value       = aws_s3_bucket.this.id
+  description = "ID (name) of the S3 data lake bucket."
+  value       = aws_s3_bucket.data_lake.id
 }
 
 output "bucket_arn" {
-  description = "ARN of the S3 bucket."
-  value       = aws_s3_bucket.this.arn
+  description = "ARN of the S3 data lake bucket."
+  value       = aws_s3_bucket.data_lake.arn
 }

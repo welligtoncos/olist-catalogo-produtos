@@ -1,10 +1,9 @@
-variable "bucket_name" {
-  description = "Name of the S3 bucket."
+variable "project" {
+  description = "Project name used for bucket naming."
   type        = string
 }
 
-variable "tags" {
-  description = "Tags to apply to the S3 bucket."
-  type        = map(string)
-  default     = {}
+variable "env" {
+  description = "Deployment environment (e.g. dev, staging, prod)."
+  type        = string
 }

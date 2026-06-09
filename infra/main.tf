@@ -8,7 +8,6 @@ locals {
     var.tags
   )
 
-  bucket_name   = "${var.project}-${var.env}-data-lake"
   role_name     = "${var.project}-${var.env}-glue-role"
   database_name = "${var.project}_${var.env}_catalog"
   workgroup_name = "${var.project}-${var.env}-athena"
@@ -17,8 +16,8 @@ locals {
 module "s3" {
   source = "./modules/s3"
 
-  bucket_name = local.bucket_name
-  tags        = local.default_tags
+  project = var.project
+  env     = var.env
 }
 
 module "iam" {
