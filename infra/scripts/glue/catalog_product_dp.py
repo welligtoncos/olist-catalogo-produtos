@@ -31,18 +31,35 @@ translation = spark.read.options(**csv_opts).csv(
     f"{args['INPUT_TRANSLATION']}product_category_name_translation.csv"
 )
 
-order_stats = order_items.groupBy("product_id").agg(
-    F.count("order_item_id").alias("qtd_pedidos"),
-    F.sum("price").alias("receita_total"),
+print(f"[catalog_product_dp] Products: {products.count()} registros")
+print(f"[catalog_product_dp] Order items: {order_items.count()} registros")
+print(f"[catalog_product_dp] Translation: {translation.count()} registros")
+
+joined_items = products.join(order_items, on="product_id", how="left")
+print(f"[catalog_product_dp] Após join products + order_items: {joined_items.count()} registros")
+
+joined_translation = joined_items.join(
+    translation, on="product_category_name", how="left"
+)
+print(
+    f"[catalog_product_dp] Após join + translation: {joined_translation.count()} registros"
+)
+
+catalog = joined_translation.groupBy(
+    "product_id",
+    F.col("product_category_name").alias("categoria_pt"),
+    F.col("product_category_name_english").alias("categoria_en"),
+    F.col("product_weight_g").alias("peso_g"),
+).agg(
     F.avg("price").alias("preco_medio"),
+    F.count("*").alias("qtd_vendida"),
 )
 
-catalog = (
-    products.join(order_stats, on="product_id", how="left")
-    .join(translation, on="product_category_name", how="left")
-    .fillna({"qtd_pedidos": 0, "receita_total": 0.0, "preco_medio": 0.0})
-)
+print(f"[catalog_product_dp] Após groupBy: {catalog.count()} registros")
+catalog.printSchema()
 
-catalog.write.mode("overwrite").parquet(args["OUTPUT_PATH"])
+catalog.write.mode("overwrite").partitionBy("categoria_en").parquet(
+    args["OUTPUT_PATH"]
+)
 
 job.commit()

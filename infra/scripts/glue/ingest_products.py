@@ -18,16 +18,22 @@ csv_opts = {"header": True, "quote": '"', "escape": '"'}
 input_path = args["INPUT_PATH"]
 output_path = args["OUTPUT_PATH"]
 
-products = (
-    spark.read.options(**csv_opts)
-    .csv(f"{input_path}olist_products_dataset.csv")
-    .dropDuplicates(["product_id"])
-    .withColumn("product_weight_g", F.col("product_weight_g").cast("double"))
-    .withColumn("product_length_cm", F.col("product_length_cm").cast("double"))
-    .withColumn("product_height_cm", F.col("product_height_cm").cast("double"))
-    .withColumn("product_width_cm", F.col("product_width_cm").cast("double"))
+raw_df = spark.read.options(**csv_opts).csv(
+    f"{input_path}olist_products_dataset.csv"
 )
 
-products.write.mode("overwrite").parquet(output_path)
+total_lido = raw_df.count()
+filtered_df = raw_df.filter(F.col("product_id").isNotNull())
+total_apos_filtro = filtered_df.count()
+removidos = total_lido - total_apos_filtro
+pct_removidos = (removidos / total_lido * 100) if total_lido else 0.0
+
+print(f"[ingest_products] Total lido: {total_lido}")
+print(f"[ingest_products] Total após filtro: {total_apos_filtro}")
+print(f"[ingest_products] % removidos: {pct_removidos:.2f}%")
+
+trusted_df = filtered_df.withColumn("ingestion_ts", F.current_timestamp())
+
+trusted_df.write.mode("overwrite").parquet(output_path)
 
 job.commit()

@@ -18,14 +18,23 @@ csv_opts = {"header": True, "quote": '"', "escape": '"'}
 input_path = args["INPUT_PATH"]
 output_path = args["OUTPUT_PATH"]
 
-order_items = (
+raw_df = (
     spark.read.options(**csv_opts)
     .csv(f"{input_path}olist_order_items_dataset.csv")
-    .dropDuplicates(["order_item_id"])
     .withColumn("price", F.col("price").cast("double"))
-    .withColumn("freight_value", F.col("freight_value").cast("double"))
 )
 
-order_items.write.mode("overwrite").parquet(output_path)
+total_lido = raw_df.count()
+filtered_df = raw_df.filter(
+    F.col("order_id").isNotNull() & (F.col("price") > 0)
+)
+total_apos_filtro = filtered_df.count()
+
+print(f"[ingest_order_items] Total lido: {total_lido}")
+print(f"[ingest_order_items] Total após filtro: {total_apos_filtro}")
+
+trusted_df = filtered_df.withColumn("ingestion_ts", F.current_timestamp())
+
+trusted_df.write.mode("overwrite").parquet(output_path)
 
 job.commit()
