@@ -18,6 +18,21 @@ locals {
     "refined/catalogo_360/",
     "scripts/glue/",
   ]
+
+  raw_csv_files = var.upload_raw_data ? {
+    products_csv = {
+      key    = "raw/products/olist_products_dataset.csv"
+      source = "${path.module}/../../data/olist_products_dataset.csv"
+    }
+    order_items_csv = {
+      key    = "raw/order_items/olist_order_items_dataset.csv"
+      source = "${path.module}/../../data/olist_order_items_dataset.csv"
+    }
+    category_translation_csv = {
+      key    = "raw/category_translation/product_category_name_translation.csv"
+      source = "${path.module}/../../data/product_category_name_translation.csv"
+    }
+  } : {}
 }
 
 resource "aws_s3_bucket" "data_lake" {
@@ -60,4 +75,14 @@ resource "aws_s3_object" "data_lake_prefixes" {
   key     = each.value
   content = ""
   tags    = local.default_tags
+}
+
+resource "aws_s3_object" "raw_csv_uploads" {
+  for_each = local.raw_csv_files
+
+  bucket = aws_s3_bucket.data_lake.id
+  key    = each.value.key
+  source = each.value.source
+  etag   = filemd5(each.value.source)
+  tags   = local.default_tags
 }

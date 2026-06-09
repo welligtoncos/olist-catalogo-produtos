@@ -1,4 +1,9 @@
 output "role_arn" {
   description = "ARN of the Glue IAM role."
-  value       = aws_iam_role.this.arn
+  value       = aws_iam_role.glue_role.arn
+}
+
+output "role_name" {
+  description = "Name of the Glue IAM role."
+  value       = aws_iam_role.glue_role.name
 }

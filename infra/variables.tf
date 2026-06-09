@@ -23,3 +23,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "upload_raw_data" {
+  description = "Upload Olist CSV files to S3 raw zone via Terraform. Enable in dev; use scripts/upload_raw.py in prod."
+  type        = bool
+  default     = false
+}

@@ -8,7 +8,6 @@ locals {
     var.tags
   )
 
-  role_name     = "${var.project}-${var.env}-glue-role"
   database_name = "${var.project}_${var.env}_catalog"
   workgroup_name = "${var.project}-${var.env}-athena"
 }
@@ -16,16 +15,17 @@ locals {
 module "s3" {
   source = "./modules/s3"
 
-  project = var.project
-  env     = var.env
+  project         = var.project
+  env             = var.env
+  upload_raw_data = var.upload_raw_data
 }
 
 module "iam" {
   source = "./modules/iam"
 
-  role_name  = local.role_name
+  project    = var.project
+  env        = var.env
   bucket_arn = module.s3.bucket_arn
-  tags       = local.default_tags
 }
 
 module "glue" {
