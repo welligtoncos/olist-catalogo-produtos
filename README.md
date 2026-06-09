@@ -56,12 +56,23 @@ O script lê o bucket via `terraform output -json` e registra o manifest em `s3:
 | `staging` | `false` | Opção B (script) |
 | `prod` | `false` | Opção B (script) |
 
+## Scripts Glue
+
+Os jobs referenciam scripts em `s3://<bucket>/scripts/glue/`. Os arquivos ficam versionados em `infra/scripts/glue/` e são publicados automaticamente pelo módulo S3 (`aws_s3_object.glue_scripts`).
+
+| Script | Job |
+|---|---|
+| `ingest_products.py` | Ingestão raw → trusted (products) |
+| `ingest_order_items.py` | Ingestão raw → trusted (order_items) |
+| `catalog_product_dp.py` | Data product catálogo em trusted/catalogo/ |
+
 ## Estrutura do projeto
 
 ```
 project-glue-4/
 ├── infra/                 # Root module Terraform
 │   ├── data/              # CSVs de origem Olist
+│   ├── scripts/glue/      # Scripts Python dos Glue Jobs
 │   └── modules/
 │       ├── s3/
 │       ├── iam/

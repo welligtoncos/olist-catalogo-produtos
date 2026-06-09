@@ -17,7 +17,23 @@ locals {
     "trusted/catalogo/",
     "refined/catalogo_360/",
     "scripts/glue/",
+    "tmp/",
   ]
+
+  glue_script_files = {
+    ingest_products = {
+      key    = "scripts/glue/ingest_products.py"
+      source = "${path.module}/../../scripts/glue/ingest_products.py"
+    }
+    ingest_order_items = {
+      key    = "scripts/glue/ingest_order_items.py"
+      source = "${path.module}/../../scripts/glue/ingest_order_items.py"
+    }
+    catalog_product_dp = {
+      key    = "scripts/glue/catalog_product_dp.py"
+      source = "${path.module}/../../scripts/glue/catalog_product_dp.py"
+    }
+  }
 
   raw_csv_files = var.upload_raw_data ? {
     products_csv = {
@@ -85,4 +101,15 @@ resource "aws_s3_object" "raw_csv_uploads" {
   source = each.value.source
   etag   = filemd5(each.value.source)
   tags   = local.default_tags
+}
+
+resource "aws_s3_object" "glue_scripts" {
+  for_each = local.glue_script_files
+
+  bucket       = aws_s3_bucket.data_lake.id
+  key          = each.value.key
+  source       = each.value.source
+  etag         = filemd5(each.value.source)
+  content_type = "text/x-python"
+  tags         = local.default_tags
 }

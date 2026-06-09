@@ -8,7 +8,6 @@ locals {
     var.tags
   )
 
-  database_name = "${var.project}_${var.env}_catalog"
   workgroup_name = "${var.project}-${var.env}-athena"
 }
 
@@ -31,11 +30,10 @@ module "iam" {
 module "glue" {
   source = "./modules/glue"
 
-  job_names      = ["${var.project}-${var.env}-etl-job"]
-  s3_paths       = ["s3://${module.s3.bucket_id}/raw/"]
-  iam_role_arn   = module.iam.role_arn
-  database_name  = local.database_name
-  tags           = local.default_tags
+  project       = var.project
+  env           = var.env
+  glue_role_arn = module.iam.role_arn
+  bucket_id     = module.s3.bucket_id
 
   depends_on = [module.s3, module.iam]
 }
